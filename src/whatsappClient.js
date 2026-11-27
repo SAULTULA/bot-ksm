@@ -45,7 +45,24 @@ export async function sendWhatsAppTextMessage({
   });
 
   if (!response.ok) {
-    const errorPayload = await response.text();
+    const errorPayload = (await response.text()).replace(/\s+/g, ' ').trim();
+
+    // En números de prueba de Meta para Buenos Aires (Argentina), la lista blanca
+    // suele registrar 541115XXXXXXXX mientras el webhook entrante llega como 54911XXXXXXXX.
+    if (
+      response.status === 400 &&
+      errorPayload.includes('131030') &&
+      /^54911\d{8}$/.test(to)
+    ) {
+      const arTestTo = `541115${to.slice(5)}`;
+      return sendWhatsAppTextMessage({
+        to: arTestTo,
+        body,
+        config,
+        fetchImpl,
+      });
+    }
+
     throw new Error(
       `Error de WhatsApp API (${response.status}): ${errorPayload || response.statusText}`
     );

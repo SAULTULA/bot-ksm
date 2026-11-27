@@ -130,7 +130,10 @@ export function createWebhookHandler({
 
         return res.status(200).json({ status: 'ok' });
       } catch (error) {
-        console.error('Error procesando el webhook de WhatsApp:', error);
+        console.error(
+          'Error procesando el webhook de WhatsApp:',
+          error?.message || error
+        );
         return res.status(500).json({
           error: 'Error interno al procesar el mensaje de WhatsApp.',
         });
