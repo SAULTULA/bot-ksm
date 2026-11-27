@@ -1,0 +1,50 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildMainMenu, buildReply, normalizeInput } from '../src/botLogic.js';
+
+describe('botLogic', () => {
+  it('normaliza texto quitando tildes, espacios y mayúsculas', () => {
+    assert.equal(normalizeInput('  Menú  '), 'menu');
+    assert.equal(normalizeInput('HOLA'), 'hola');
+    assert.equal(normalizeInput(null), '');
+  });
+
+  it('muestra el menú principal ante un saludo', () => {
+    const reply = buildReply('Hola', { companyName: 'KSM Tech' });
+    assert.match(reply, /KSM Tech/);
+    assert.match(reply, /\*1\.\* Información de servicios y planes/);
+    assert.match(reply, /\*2\.\* Soporte técnico/);
+    assert.match(reply, /\*3\.\* Hablar con un asesor/);
+  });
+
+  it('responde correctamente a las opciones 1, 2 y 3 incluyendo la opción de volver al menú', () => {
+    const reply1 = buildReply('1');
+    assert.match(reply1, /Servicios y Planes/);
+    assert.match(reply1, /ksmservicios\.com\.ar/);
+    assert.match(reply1, /stream\.ksmservicios\.com\.ar/);
+    assert.match(reply1, /volver al menú principal/);
+
+    const reply2 = buildReply(' 2 ');
+    assert.match(reply2, /Soporte Técnico/);
+    assert.match(reply2, /volver al menú principal/);
+
+    const reply3 = buildReply('3');
+    assert.match(reply3, /Hablar con un Asesor/);
+    assert.match(reply3, /07:30 a 18:30 hs/);
+    assert.match(reply3, /volver al menú principal/);
+  });
+
+  it('permite volver al menú principal con 0, menu o volver', () => {
+    const expectedMenu = buildMainMenu('Mi Empresa');
+    assert.equal(buildReply('0', { companyName: 'Mi Empresa' }), expectedMenu);
+    assert.equal(buildReply('Menú', { companyName: 'Mi Empresa' }), expectedMenu);
+    assert.equal(buildReply('volver', { companyName: 'Mi Empresa' }), expectedMenu);
+  });
+
+  it('indica opción no reconocida y muestra el menú principal ante texto inesperado', () => {
+    const reply = buildReply('99');
+    assert.match(reply, /No reconocí esa opción/);
+    assert.match(reply, /\*1\.\*/);
+  });
+});
+

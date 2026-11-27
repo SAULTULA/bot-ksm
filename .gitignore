@@ -1,0 +1,14 @@
+# Variables de entorno locales
+.env
+.env.local
+.env.*.local
+
+# Dependencias y build
+node_modules/
+.vercel/
+
+# Logs y sistema
+*.log
+.DS_Store
+Thumbs.db
+

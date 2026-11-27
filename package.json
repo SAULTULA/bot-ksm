@@ -1,0 +1,15 @@
+{
+  "name": "ksm-bot",
+  "version": "1.0.0",
+  "description": "Bot de atención al cliente para WhatsApp Business API (Meta) listo para Vercel",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dev": "vercel dev"
+  }
+}
+
