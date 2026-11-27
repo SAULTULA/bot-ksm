@@ -1,5 +1,10 @@
-import { buildReply } from '../src/botLogic.js';
-import { getEnvConfig } from '../src/config.js';
+import {
+  buildReply,
+  isMenuCommand,
+  isPersonalChatCommand,
+} from '../src/botLogic.js';
+import { getEnvConfig, normalizePhone } from '../src/config.js';
+import { createPauseStore } from '../src/pauseStore.js';
 import { sendWhatsAppTextMessage } from '../src/whatsappClient.js';
 
 /**
@@ -51,12 +56,14 @@ export function extractIncomingMessage(payload) {
  * Crea el handler HTTP compatible con Vercel Serverless Functions.
  * @param {{
  *   sendMessage?: typeof sendWhatsAppTextMessage,
- *   getConfig?: typeof getEnvConfig
+ *   getConfig?: typeof getEnvConfig,
+ *   pauseStore?: ReturnType<typeof createPauseStore>
  * }} [deps]
  */
 export function createWebhookHandler({
   sendMessage = sendWhatsAppTextMessage,
   getConfig = getEnvConfig,
+  pauseStore,
 } = {}) {
   return async function handler(req, res) {
     const config = getConfig();
@@ -85,6 +92,32 @@ export function createWebhookHandler({
           return res.status(200).json({ status: 'ignored' });
         }
 
+        const normalizedFrom = normalizePhone(incoming.from);
+
+        if (config.ignoredNumbers?.has(normalizedFrom)) {
+          return res.status(200).json({ status: 'ignored_number' });
+        }
+
+        const store =
+          pauseStore ||
+          createPauseStore({
+            redisUrl: config.redisUrl,
+            redisToken: config.redisToken,
+            pauseSeconds: config.pauseSeconds,
+          });
+
+        if (await store.isPaused(normalizedFrom)) {
+          if (isMenuCommand(incoming.text)) {
+            await store.unpause(normalizedFrom);
+          } else {
+            return res.status(200).json({ status: 'paused' });
+          }
+        }
+
+        if (isPersonalChatCommand(incoming.text)) {
+          await store.pause(normalizedFrom);
+        }
+
         const replyText = buildReply(incoming.text, {
           companyName: config.companyName,
         });
@@ -110,4 +143,3 @@ export function createWebhookHandler({
 }
 
 export default createWebhookHandler();
-

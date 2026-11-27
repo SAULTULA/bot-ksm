@@ -9,12 +9,19 @@ describe('botLogic', () => {
     assert.equal(normalizeInput(null), '');
   });
 
-  it('muestra el menú principal ante un saludo', () => {
+  it('muestra el menú principal ante un saludo incluyendo la opción 4 de Chat personal', () => {
     const reply = buildReply('Hola', { companyName: 'KSM Tech' });
     assert.match(reply, /KSM Tech/);
     assert.match(reply, /\*1\.\* Información de servicios y planes/);
     assert.match(reply, /\*2\.\* Soporte técnico/);
     assert.match(reply, /\*3\.\* Hablar con un asesor/);
+    assert.match(reply, /\*4\.\* Chat personal/);
+  });
+
+  it('responde con confirmación de pausa cuando el usuario elige 4 (Chat personal)', () => {
+    const reply4 = buildReply('4');
+    assert.match(reply4, /Chat personal activado/);
+    assert.match(reply4, /escribí \*menu\*/);
   });
 
   it('responde correctamente a las opciones 1, 2 y 3 incluyendo la opción de volver al menú', () => {

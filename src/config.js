@@ -1,19 +1,61 @@
 /**
+ * Normaliza un número de teléfono dejando solo dígitos.
+ * @param {string} phone
+ * @returns {string}
+ */
+export function normalizePhone(phone) {
+  return typeof phone === 'string' ? phone.replace(/\D/g, '') : '';
+}
+
+/**
  * Lee y normaliza las variables de entorno necesarias para la Cloud API de WhatsApp.
  * @param {NodeJS.ProcessEnv} env
  */
 export function getEnvConfig(env = process.env) {
+  const rawIgnored = env.IGNORED_NUMBERS || '';
+  const ignoredNumbers = new Set(
+    rawIgnored
+      .split(',')
+      .map((item) => normalizePhone(item))
+      .filter(Boolean)
+  );
+
+  const parsedPauseSeconds = Number.parseInt(
+    env.PERSONAL_CHAT_PAUSE_SECONDS || '',
+    10
+  );
+
   return {
     accessToken: env.WHATSAPP_ACCESS_TOKEN?.trim() || '',
     phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID?.trim() || '',
     verifyToken: env.WHATSAPP_VERIFY_TOKEN?.trim() || '',
     apiVersion: env.WHATSAPP_API_VERSION?.trim() || 'v21.0',
     companyName: env.COMPANY_NAME?.trim() || 'KSM Servicios',
+    ignoredNumbers,
+    redisUrl:
+      env.UPSTASH_REDIS_REST_URL?.trim() || env.KV_REST_API_URL?.trim() || '',
+    redisToken:
+      env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
+      env.KV_REST_API_TOKEN?.trim() ||
+      '',
+    pauseSeconds:
+      Number.isFinite(parsedPauseSeconds) && parsedPauseSeconds > 0
+        ? parsedPauseSeconds
+        : 86400,
   };
 }
 
 export const MENU_FOOTER =
   '\n\n↩️ Escribí *0* o *menu* en cualquier momento para volver al menú principal.';
+
+export const PERSONAL_CHAT_MESSAGE = [
+  '💬 *Chat personal activado*',
+  '',
+  'Perfecto, el bot quedó pausado para este chat durante 24 horas.',
+  'Podés escribir tu mensaje normalmente y te responderé personalmente desde mi teléfono.',
+  '',
+  '↩️ Si en algún momento querés reactivar el menú automático, escribí *menu*.',
+].join('\n');
 
 export const OPTION_RESPONSES = {
   '1': [
