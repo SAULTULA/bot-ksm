@@ -20,6 +20,14 @@ export function getEnvConfig(env = process.env) {
       .filter(Boolean)
   );
 
+  const rawAdmins = env.ADMIN_NUMBERS || '';
+  const adminNumbers = new Set(
+    rawAdmins
+      .split(',')
+      .map((item) => normalizePhone(item))
+      .filter(Boolean)
+  );
+
   const parsedPauseSeconds = Number.parseInt(
     env.PERSONAL_CHAT_PAUSE_SECONDS || '',
     10
@@ -32,6 +40,7 @@ export function getEnvConfig(env = process.env) {
     apiVersion: env.WHATSAPP_API_VERSION?.trim() || 'v21.0',
     companyName: env.COMPANY_NAME?.trim() || 'KSM Servicios',
     ignoredNumbers,
+    adminNumbers,
     redisUrl:
       env.UPSTASH_REDIS_REST_URL?.trim() || env.KV_REST_API_URL?.trim() || '',
     redisToken:

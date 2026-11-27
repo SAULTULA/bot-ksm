@@ -53,6 +53,82 @@ export function extractIncomingMessage(payload) {
 }
 
 /**
+ * Extrae los números destinatarios cuando el dueño responde manualmente desde
+ * WhatsApp Business App (evento smb_message_echoes en modo Coexistence).
+ * @param {unknown} payload
+ * @returns {string[]}
+ */
+export function extractEchoRecipients(payload) {
+  const change = payload?.entry?.[0]?.changes?.[0];
+  const echoes = change?.value?.message_echoes;
+
+  if (!Array.isArray(echoes)) {
+    return [];
+  }
+
+  return echoes
+    .map((item) => normalizePhone(item?.to || ''))
+    .filter(Boolean);
+}
+
+/**
+ * Procesa comandos de administración enviados por WhatsApp desde un número autorizado.
+ * @param {string} text
+ * @param {ReturnType<typeof createPauseStore>} store
+ * @param {Set<string>} envIgnoredNumbers
+ * @returns {Promise<string | null>}
+ */
+async function handleAdminCommand(text, store, envIgnoredNumbers) {
+  const trimmed = (text || '').trim();
+  if (!trimmed.startsWith('/')) {
+    return null;
+  }
+
+  const [rawCommand, ...rest] = trimmed.split(/\s+/);
+  const command = rawCommand.toLowerCase();
+  const targetPhone = normalizePhone(rest.join(''));
+
+  if (command === '/ignorar') {
+    if (!targetPhone) {
+      return '⚠️ Indicá el número con código de país. Ejemplo: `/ignorar 5491166508379`';
+    }
+    await store.ignore(targetPhone);
+    return `✅ Número *${targetPhone}* apartado permanentemente. El bot no le responderá.`;
+  }
+
+  if (command === '/quitar') {
+    if (!targetPhone) {
+      return '⚠️ Indicá el número a quitar. Ejemplo: `/quitar 5491166508379`';
+    }
+    await store.unignore(targetPhone);
+    return `✅ Número *${targetPhone}* quitado de la lista de apartados.`;
+  }
+
+  if (command === '/lista') {
+    const redisList = await store.listIgnored();
+    const combined = Array.from(
+      new Set([...(envIgnoredNumbers || []), ...redisList])
+    );
+
+    if (combined.length === 0) {
+      return '📋 No hay números apartados todavía.\nUsá `/ignorar 54911...` para agregar uno.';
+    }
+
+    return [
+      '📋 *Números apartados (el bot los ignora):*',
+      ...combined.map((num) => `• ${num}`),
+    ].join('\n');
+  }
+
+  return [
+    '⚙️ *Comandos de administrador:*',
+    '• `/ignorar 54911...` — Aparta un número para siempre.',
+    '• `/quitar 54911...` — Vuelve a habilitar un número.',
+    '• `/lista` — Muestra los números apartados.',
+  ].join('\n');
+}
+
+/**
  * Crea el handler HTTP compatible con Vercel Serverless Functions.
  * @param {{
  *   sendMessage?: typeof sendWhatsAppTextMessage,
@@ -86,6 +162,23 @@ export function createWebhookHandler({
 
     if (req.method === 'POST') {
       try {
+        const store =
+          pauseStore ||
+          createPauseStore({
+            redisUrl: config.redisUrl,
+            redisToken: config.redisToken,
+            pauseSeconds: config.pauseSeconds,
+          });
+
+        const echoRecipients = extractEchoRecipients(req.body);
+        if (echoRecipients.length > 0) {
+          await Promise.all(echoRecipients.map((phone) => store.pause(phone)));
+          return res.status(200).json({
+            status: 'echo_paused',
+            count: echoRecipients.length,
+          });
+        }
+
         const incoming = extractIncomingMessage(req.body);
 
         if (!incoming) {
@@ -94,17 +187,28 @@ export function createWebhookHandler({
 
         const normalizedFrom = normalizePhone(incoming.from);
 
-        if (config.ignoredNumbers?.has(normalizedFrom)) {
-          return res.status(200).json({ status: 'ignored_number' });
+        if (config.adminNumbers?.has(normalizedFrom)) {
+          const adminReply = await handleAdminCommand(
+            incoming.text,
+            store,
+            config.ignoredNumbers
+          );
+          if (adminReply) {
+            await sendMessage({
+              to: incoming.from,
+              body: adminReply,
+              config,
+            });
+            return res.status(200).json({ status: 'admin_ok' });
+          }
         }
 
-        const store =
-          pauseStore ||
-          createPauseStore({
-            redisUrl: config.redisUrl,
-            redisToken: config.redisToken,
-            pauseSeconds: config.pauseSeconds,
-          });
+        if (
+          config.ignoredNumbers?.has(normalizedFrom) ||
+          (await store.isIgnored(normalizedFrom))
+        ) {
+          return res.status(200).json({ status: 'ignored_number' });
+        }
 
         if (await store.isPaused(normalizedFrom)) {
           if (isMenuCommand(incoming.text)) {

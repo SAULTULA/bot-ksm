@@ -256,5 +256,142 @@ describe('webhook handler', () => {
     assert.equal(sentMessages.length, 2);
     assert.match(sentMessages[1].body, /\*1\.\* Información de servicios/);
   });
+
+  it('permite al administrador usar /ignorar, /lista y /quitar por WhatsApp', async () => {
+    const sentMessages = [];
+    const pauseStore = createPauseStore();
+    const adminPhone = '5491166508379';
+    const personalContact = '5491177778888';
+
+    const handler = createWebhookHandler({
+      getConfig: () => ({
+        ...baseConfig(),
+        adminNumbers: new Set([adminPhone]),
+      }),
+      pauseStore,
+      sendMessage: async (params) => {
+        sentMessages.push(params);
+        return { messages: [{ id: 'wamid.admin' }] };
+      },
+    });
+
+    const sendFrom = async (from, bodyText) => {
+      const res = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          body: {
+            entry: [
+              {
+                changes: [
+                  {
+                    value: {
+                      messages: [
+                        { from, id: 'wamid.x', type: 'text', text: { body: bodyText } },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        res
+      );
+      return res;
+    };
+
+    const resIgnore = await sendFrom(adminPhone, `/ignorar ${personalContact}`);
+    assert.equal(resIgnore.statusCode, 200);
+    assert.deepEqual(resIgnore.body, { status: 'admin_ok' });
+    assert.match(sentMessages.at(-1).body, /apartado permanentemente/);
+
+    const resContactWhileIgnored = await sendFrom(personalContact, 'Hola');
+    assert.deepEqual(resContactWhileIgnored.body, { status: 'ignored_number' });
+
+    const resList = await sendFrom(adminPhone, '/lista');
+    assert.deepEqual(resList.body, { status: 'admin_ok' });
+    assert.match(sentMessages.at(-1).body, new RegExp(personalContact));
+
+    const resUnignore = await sendFrom(adminPhone, `/quitar ${personalContact}`);
+    assert.deepEqual(resUnignore.body, { status: 'admin_ok' });
+    assert.match(sentMessages.at(-1).body, /quitado/);
+
+    const resContactAfterUnignore = await sendFrom(personalContact, 'Hola');
+    assert.deepEqual(resContactAfterUnignore.body, { status: 'ok' });
+  });
+
+  it('auto-pausa el bot cuando llega un eco smb_message_echoes desde el celular', async () => {
+    const sentMessages = [];
+    const pauseStore = createPauseStore();
+    const customerPhone = '5491133332222';
+
+    const handler = createWebhookHandler({
+      getConfig: baseConfig,
+      pauseStore,
+      sendMessage: async (params) => {
+        sentMessages.push(params);
+      },
+    });
+
+    const echoRes = createMockRes();
+    await handler(
+      {
+        method: 'POST',
+        body: {
+          entry: [
+            {
+              changes: [
+                {
+                  field: 'smb_message_echoes',
+                  value: {
+                    message_echoes: [
+                      { to: customerPhone, id: 'wamid.echo', type: 'text' },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+      echoRes
+    );
+
+    assert.equal(echoRes.statusCode, 200);
+    assert.deepEqual(echoRes.body, { status: 'echo_paused', count: 1 });
+
+    const followUpRes = createMockRes();
+    await handler(
+      {
+        method: 'POST',
+        body: {
+          entry: [
+            {
+              changes: [
+                {
+                  value: {
+                    messages: [
+                      {
+                        from: customerPhone,
+                        id: 'wamid.cust',
+                        type: 'text',
+                        text: { body: 'Gracias!' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+      followUpRes
+    );
+
+    assert.equal(followUpRes.statusCode, 200);
+    assert.deepEqual(followUpRes.body, { status: 'paused' });
+    assert.equal(sentMessages.length, 0);
+  });
 });
 
