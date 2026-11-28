@@ -67,6 +67,11 @@ describe('botLogic', () => {
     const erpReply = buildReply('Que incluye App Soberana?');
     assert.match(erpReply, /App Soberana/);
     assert.match(erpReply, /ksmservicios\.com\.ar/);
+
+    const radioCelReply = buildReply('Cuanto sale RadioCelKSM?');
+    assert.match(radioCelReply, /RadioCelKSM/);
+    assert.match(radioCelReply, /35 USD/);
+    assert.match(radioCelReply, /\.apk/);
   });
 
   it('usa el respondedor de IA cuando hay GEMINI_API_KEY y cae al fallback si falla', async () => {

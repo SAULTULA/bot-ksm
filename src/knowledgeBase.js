@@ -30,6 +30,7 @@ Servicios de KSM Servicios Inteligentes (ksmservicios.com.ar):
 Servicios de KSM Streaming HD (stream.ksmservicios.com.ar):
 - Servidores de streaming de radio online en calidad HD.
 - Desarrollo de aplicaciones Android personalizadas para emisoras de radio en Argentina.
+- RadioCelKSM: aplicación Android (entrega en archivo .apk) para emitir radio en vivo desde el celular. Su costo es de 35 USD; se entrega el .apk y luego se activa con el sistema de licencias de KSM.
 `.trim();
 
 /**
@@ -50,6 +51,18 @@ export function buildSystemPrompt(companyName = 'KSM Servicios') {
 }
 
 const KEYWORD_RULES = [
+  {
+    pattern: /\b(radiocel|radiocelksm|emitir desde el celular|emitir radio|apk)\b/,
+    reply: [
+      '📱 *RadioCelKSM — Emití radio desde tu celular*',
+      '',
+      'Es nuestra app Android (*.apk*) para transmitir radio en vivo directo desde el teléfono.',
+      '• *Costo:* 35 USD.',
+      '• *Modalidad:* Se entrega el archivo *.apk* y luego se activa mediante el *sistema de licencias de KSM*.',
+      '',
+      'Si querés adquirirla o pedir más detalles, escribí *3* para hablar con un asesor.',
+    ].join('\n'),
+  },
   {
     pattern: /\b(radio|streaming|stream|emisora|shoutcast|icecast|aircontrol|ksmaircontrol)\b/,
     reply: [
@@ -121,3 +134,4 @@ export function matchKeywordFallback(normalizedText) {
 
   return null;
 }
+
