@@ -72,6 +72,16 @@ describe('botLogic', () => {
     assert.match(radioCelReply, /RadioCelKSM/);
     assert.match(radioCelReply, /35 USD/);
     assert.match(radioCelReply, /\.apk/);
+    assert.match(radioCelReply, /Streaming HD/);
+
+    const webReply = buildReply('Cuanto sale una pagina web?');
+    assert.match(webReply, /70\.000/);
+    assert.match(webReply, /120\.000/);
+    assert.match(webReply, /200\.000/);
+
+    const appReply = buildReply('Hacen apps android a medida?');
+    assert.match(appReply, /100\.000/);
+    assert.match(appReply, /\.aab/);
   });
 
   it('usa el respondedor de IA cuando hay GEMINI_API_KEY y cae al fallback si falla', async () => {
