@@ -393,5 +393,61 @@ describe('webhook handler', () => {
     assert.deepEqual(followUpRes.body, { status: 'paused' });
     assert.equal(sentMessages.length, 0);
   });
+
+  it('reenvía copia de control a ADMIN_NUMBERS cuando escribe un cliente', async () => {
+    const sentMessages = [];
+    const pauseStore = createPauseStore();
+    const adminPhone = '5491166508379';
+    const customerPhone = '5491144445555';
+
+    const handler = createWebhookHandler({
+      getConfig: () => ({
+        ...baseConfig(),
+        adminNumbers: new Set([adminPhone]),
+        forwardToAdmin: true,
+      }),
+      pauseStore,
+      sendMessage: async (params) => {
+        sentMessages.push(params);
+        return { messages: [{ id: 'wamid.ok' }] };
+      },
+    });
+
+    const res = createMockRes();
+    await handler(
+      {
+        method: 'POST',
+        body: {
+          entry: [
+            {
+              changes: [
+                {
+                  value: {
+                    messages: [
+                      {
+                        from: customerPhone,
+                        id: 'wamid.c1',
+                        type: 'text',
+                        text: { body: 'Quiero info de streaming para radio' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+      res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(sentMessages.length, 2);
+    assert.equal(sentMessages[0].to, customerPhone);
+    assert.match(sentMessages[0].body, /KSM Streaming HD/);
+    assert.equal(sentMessages[1].to, adminPhone);
+    assert.match(sentMessages[1].body, /Nuevo mensaje en KSM Bot/);
+    assert.match(sentMessages[1].body, new RegExp(`https://wa\\.me/${customerPhone}`));
+  });
 });
 

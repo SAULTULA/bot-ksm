@@ -41,6 +41,9 @@ export function getEnvConfig(env = process.env) {
     companyName: env.COMPANY_NAME?.trim() || 'KSM Servicios',
     ignoredNumbers,
     adminNumbers,
+    forwardToAdmin: env.FORWARD_TO_ADMIN?.trim().toLowerCase() !== 'false',
+    geminiApiKey: env.GEMINI_API_KEY?.trim() || '',
+    geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
     redisUrl:
       env.UPSTASH_REDIS_REST_URL?.trim() || env.KV_REST_API_URL?.trim() || '',
     redisToken:

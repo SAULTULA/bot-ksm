@@ -1,7 +1,7 @@
 import {
-  buildReply,
   isMenuCommand,
   isPersonalChatCommand,
+  resolveReply,
 } from '../src/botLogic.js';
 import { getEnvConfig, normalizePhone } from '../src/config.js';
 import { createPauseStore } from '../src/pauseStore.js';
@@ -129,17 +129,58 @@ async function handleAdminCommand(text, store, envIgnoredNumbers) {
 }
 
 /**
+ * Reenvía una copia de control del mensaje del cliente a los números de administrador.
+ * No interrumpe el flujo del cliente si falla el envío de la notificación.
+ */
+async function notifyAdmins({
+  from,
+  text,
+  paused,
+  config,
+  sendMessage,
+}) {
+  if (!config.forwardToAdmin || !config.adminNumbers?.size) {
+    return;
+  }
+
+  const normalizedFrom = normalizePhone(from);
+  if (config.adminNumbers.has(normalizedFrom)) {
+    return;
+  }
+
+  const preview = (text || '').trim() || '[Mensaje sin texto / multimedia]';
+  const modeLabel = paused ? '⏸️ Chat personal (bot pausado)' : '🤖 Atendido por bot';
+  const body = [
+    '📩 *Nuevo mensaje en KSM Bot*',
+    `• *Cliente:* +${normalizedFrom}`,
+    `• *Estado:* ${modeLabel}`,
+    `• *Mensaje:* ${preview}`,
+    `• *Responder directo:* https://wa.me/${normalizedFrom}`,
+  ].join('\n');
+
+  await Promise.allSettled(
+    Array.from(config.adminNumbers).map((adminPhone) =>
+      sendMessage({ to: adminPhone, body, config }).catch((err) => {
+        console.warn('No se pudo notificar al admin:', err?.message || err);
+      })
+    )
+  );
+}
+
+/**
  * Crea el handler HTTP compatible con Vercel Serverless Functions.
  * @param {{
  *   sendMessage?: typeof sendWhatsAppTextMessage,
  *   getConfig?: typeof getEnvConfig,
- *   pauseStore?: ReturnType<typeof createPauseStore>
+ *   pauseStore?: ReturnType<typeof createPauseStore>,
+ *   aiResponder?: Function
  * }} [deps]
  */
 export function createWebhookHandler({
   sendMessage = sendWhatsAppTextMessage,
   getConfig = getEnvConfig,
   pauseStore,
+  aiResponder,
 } = {}) {
   return async function handler(req, res) {
     const config = getConfig();
@@ -214,6 +255,13 @@ export function createWebhookHandler({
           if (isMenuCommand(incoming.text)) {
             await store.unpause(normalizedFrom);
           } else {
+            await notifyAdmins({
+              from: incoming.from,
+              text: incoming.text,
+              paused: true,
+              config,
+              sendMessage,
+            });
             return res.status(200).json({ status: 'paused' });
           }
         }
@@ -222,14 +270,25 @@ export function createWebhookHandler({
           await store.pause(normalizedFrom);
         }
 
-        const replyText = buildReply(incoming.text, {
+        const replyText = await resolveReply(incoming.text, {
           companyName: config.companyName,
+          geminiApiKey: config.geminiApiKey,
+          geminiModel: config.geminiModel,
+          aiResponder,
         });
 
         await sendMessage({
           to: incoming.from,
           body: replyText,
           config,
+        });
+
+        await notifyAdmins({
+          from: incoming.from,
+          text: incoming.text,
+          paused: isPersonalChatCommand(incoming.text),
+          config,
+          sendMessage,
         });
 
         return res.status(200).json({ status: 'ok' });

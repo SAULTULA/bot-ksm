@@ -1,6 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMainMenu, buildReply, normalizeInput } from '../src/botLogic.js';
+import {
+  buildMainMenu,
+  buildReply,
+  normalizeInput,
+  resolveReply,
+} from '../src/botLogic.js';
 
 describe('botLogic', () => {
   it('normaliza texto quitando tildes, espacios y mayúsculas', () => {
@@ -52,6 +57,30 @@ describe('botLogic', () => {
     const reply = buildReply('99');
     assert.match(reply, /No reconocí esa opción/);
     assert.match(reply, /\*1\.\*/);
+  });
+
+  it('responde con contexto de KSM ante preguntas por palabras clave sin IA', () => {
+    const radioReply = buildReply('Quiero consultar por streaming para radio');
+    assert.match(radioReply, /KSM Streaming HD/);
+    assert.match(radioReply, /stream\.ksmservicios\.com\.ar/);
+
+    const erpReply = buildReply('Que incluye App Soberana?');
+    assert.match(erpReply, /App Soberana/);
+    assert.match(erpReply, /ksmservicios\.com\.ar/);
+  });
+
+  it('usa el respondedor de IA cuando hay GEMINI_API_KEY y cae al fallback si falla', async () => {
+    const aiReply = await resolveReply('¿Hacen sistemas a medida?', {
+      geminiApiKey: 'fake-key',
+      aiResponder: async () => 'Sí, desarrollamos sistemas a medida en KSM Servicios.',
+    });
+    assert.equal(aiReply, 'Sí, desarrollamos sistemas a medida en KSM Servicios.');
+
+    const fallbackReply = await resolveReply('¿Tienen streaming para radio?', {
+      geminiApiKey: 'fake-key',
+      aiResponder: async () => null,
+    });
+    assert.match(fallbackReply, /KSM Streaming HD/);
   });
 });
 
