@@ -70,9 +70,14 @@ describe('botLogic', () => {
 
     const radioCelReply = buildReply('Cuanto sale RadioCelKSM?');
     assert.match(radioCelReply, /RadioCelKSM/);
-    assert.match(radioCelReply, /35 USD/);
+    assert.match(radioCelReply, /25 USD/);
+    assert.match(radioCelReply, /30\.000/);
     assert.match(radioCelReply, /\.apk/);
     assert.match(radioCelReply, /Streaming HD/);
+
+    const streamReply = buildReply('Cuanto sale el streaming de radio?');
+    assert.match(streamReply, /15\.000/);
+    assert.match(streamReply, /SonicPanel/);
 
     const webReply = buildReply('Cuanto sale una pagina web?');
     assert.match(webReply, /70\.000/);
