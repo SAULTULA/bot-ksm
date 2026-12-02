@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWebhookHandler, extractIncomingMessage } from '../api/webhook.js';
+import {
+  createInactivityHandler,
+  INACTIVITY_CLOSE_MESSAGE,
+} from '../api/inactivity-check.js';
 import { createPauseStore } from '../src/pauseStore.js';
 
 function createMockRes() {
@@ -448,6 +452,43 @@ describe('webhook handler', () => {
     assert.equal(sentMessages[1].to, adminPhone);
     assert.match(sentMessages[1].body, /Nuevo mensaje en KSM Bot/);
     assert.match(sentMessages[1].body, new RegExp(`https://wa\\.me/${customerPhone}`));
+  });
+
+  it('cierra sesiones inactivas de más de 5 minutos y avisa al cliente', async () => {
+    const sentMessages = [];
+    const pauseStore = createPauseStore();
+    const customerPhone = '5491188889999';
+    const baseTime = 1_700_000_000_000;
+
+    await pauseStore.touchSession(customerPhone, baseTime);
+
+    const inactivityHandler = createInactivityHandler({
+      getConfig: () => ({
+        ...baseConfig(),
+        inactivitySeconds: 300,
+      }),
+      pauseStore,
+      nowFn: () => baseTime + 301_000,
+      sendMessage: async (params) => {
+        sentMessages.push(params);
+        return { messages: [{ id: 'wamid.inactive' }] };
+      },
+    });
+
+    const res = createMockRes();
+    await inactivityHandler(
+      {
+        method: 'GET',
+        query: { token: 'mi-verify-token' },
+      },
+      res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body, { status: 'ok', checked: 1, closed: 1 });
+    assert.equal(sentMessages.length, 1);
+    assert.equal(sentMessages[0].to, customerPhone);
+    assert.equal(sentMessages[0].body, INACTIVITY_CLOSE_MESSAGE);
   });
 });
 

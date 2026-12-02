@@ -33,6 +33,11 @@ export function getEnvConfig(env = process.env) {
     10
   );
 
+  const parsedInactivitySeconds = Number.parseInt(
+    env.INACTIVITY_TIMEOUT_SECONDS || '',
+    10
+  );
+
   return {
     accessToken: env.WHATSAPP_ACCESS_TOKEN?.trim() || '',
     phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID?.trim() || '',
@@ -54,6 +59,10 @@ export function getEnvConfig(env = process.env) {
       Number.isFinite(parsedPauseSeconds) && parsedPauseSeconds > 0
         ? parsedPauseSeconds
         : 86400,
+    inactivitySeconds:
+      Number.isFinite(parsedInactivitySeconds) && parsedInactivitySeconds > 0
+        ? parsedInactivitySeconds
+        : 300,
   };
 }
 

@@ -1,5 +1,6 @@
 const memoryFallback = new Map();
 const memoryIgnored = new Set();
+const memorySessions = new Map();
 
 /**
  * Almacén de estado para recordar:
@@ -18,6 +19,7 @@ export function createPauseStore({
   const pauseKey = (phone) => `ksm-bot:paused:${phone}`;
   const ignoredKey = (phone) => `ksm-bot:ignored:${phone}`;
   const ignoredSetKey = 'ksm-bot:ignored_set';
+  const activeSessionsKey = 'ksm-bot:active_sessions';
 
   async function redisCommand(path) {
     const response = await fetchImpl(`${baseUrl}${path}`, {
@@ -117,6 +119,44 @@ export function createPauseStore({
         return Array.isArray(data?.result) ? data.result : [];
       }
       return Array.from(memoryIgnored);
+    },
+
+    async touchSession(phone, nowMs = Date.now()) {
+      if (!phone) return;
+      if (hasRedis) {
+        await redisCommand(
+          `/zadd/${encodeURIComponent(activeSessionsKey)}/${nowMs}/${encodeURIComponent(phone)}`
+        );
+        return;
+      }
+      memorySessions.set(phone, nowMs);
+    },
+
+    async clearSession(phone) {
+      if (!phone) return;
+      if (hasRedis) {
+        await redisCommand(
+          `/zrem/${encodeURIComponent(activeSessionsKey)}/${encodeURIComponent(phone)}`
+        );
+        return;
+      }
+      memorySessions.delete(phone);
+    },
+
+    async getExpiredSessions(cutoffMs) {
+      if (hasRedis) {
+        const data = await redisCommand(
+          `/zrangebyscore/${encodeURIComponent(activeSessionsKey)}/-inf/${cutoffMs}`
+        );
+        return Array.isArray(data?.result) ? data.result : [];
+      }
+      const expired = [];
+      for (const [phone, lastSeen] of memorySessions.entries()) {
+        if (lastSeen <= cutoffMs) {
+          expired.push(phone);
+        }
+      }
+      return expired;
     },
   };
 }

@@ -268,6 +268,9 @@ export function createWebhookHandler({
 
         if (isPersonalChatCommand(incoming.text)) {
           await store.pause(normalizedFrom);
+          await store.clearSession(normalizedFrom);
+        } else {
+          await store.touchSession(normalizedFrom);
         }
 
         const replyText = await resolveReply(incoming.text, {
