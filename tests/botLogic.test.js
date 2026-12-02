@@ -78,6 +78,11 @@ describe('botLogic', () => {
     const streamReply = buildReply('Cuanto sale el streaming de radio?');
     assert.match(streamReply, /15\.000/);
     assert.match(streamReply, /SonicPanel/);
+    assert.match(streamReply, /170\.000/);
+
+    const storeReply = buildReply('Que es KSM RadioBOSS Remote?');
+    assert.match(storeReply, /store\.ksmservicios\.com\.ar/);
+    assert.match(storeReply, /RadioBOSS/);
 
     const webReply = buildReply('Cuanto sale una pagina web?');
     assert.match(webReply, /70\.000/);
