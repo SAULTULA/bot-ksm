@@ -60,7 +60,10 @@
     </div>
     <button type="button" class="ksm-bot__toggle" id="ksmToggle" aria-expanded="false">
       <span class="ksm-bot__status-dot" aria-hidden="true"></span>
-      <span>Asistente KSM</span>
+      <span class="ksm-bot__toggle-text">
+        <span class="ksm-bot__toggle-title">Asistente KSM</span>
+        <span class="ksm-bot__toggle-hint">Hacé tus consultas rápidas aquí</span>
+      </span>
     </button>
   `;
 

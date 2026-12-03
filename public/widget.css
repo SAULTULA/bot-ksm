@@ -19,16 +19,36 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 18px;
+  padding: 10px 16px;
   border: 1px solid var(--ksm-bot-border);
   border-radius: 9999px;
   background: linear-gradient(135deg, var(--ksm-bot-surface) 0%, var(--ksm-bot-surface-alt) 100%);
   color: var(--ksm-bot-text);
   font-size: clamp(0.84rem, 1.5vw, 0.94rem);
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
   box-shadow: var(--ksm-bot-shadow);
   transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ksm-bot__toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+.ksm-bot__toggle-title {
+  font-size: clamp(0.82rem, 1.4vw, 0.92rem);
+  font-weight: 700;
+  color: var(--ksm-bot-text);
+}
+
+.ksm-bot__toggle-hint {
+  font-size: clamp(0.68rem, 1.1vw, 0.75rem);
+  font-weight: 500;
+  color: var(--ksm-bot-text-muted);
 }
 
 .ksm-bot__toggle:hover {
