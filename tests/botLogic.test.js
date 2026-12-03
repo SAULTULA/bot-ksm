@@ -76,6 +76,8 @@ describe('botLogic', () => {
     assert.match(radioCelReply, /Streaming HD/);
 
     const streamReply = buildReply('Cuanto sale el streaming de radio?');
+    assert.match(streamReply, /1er mes GRATIS/);
+    assert.match(streamReply, /10\.000/);
     assert.match(streamReply, /15\.000/);
     assert.match(streamReply, /SonicPanel/);
     assert.match(streamReply, /170\.000/);
