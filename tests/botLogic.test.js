@@ -87,12 +87,11 @@ describe('botLogic', () => {
     assert.match(storeReply, /RadioBOSS/);
 
     const webReply = buildReply('Cuanto sale una pagina web?');
-    assert.match(webReply, /70\.000/);
-    assert.match(webReply, /120\.000/);
-    assert.match(webReply, /200\.000/);
+    assert.match(webReply, /50\.000/);
+    assert.match(webReply, /100\.000/);
 
     const appReply = buildReply('Hacen apps android a medida?');
-    assert.match(appReply, /100\.000/);
+    assert.match(appReply, /50\.000/);
     assert.match(appReply, /\.aab/);
   });
 

@@ -8,27 +8,27 @@ export const KSM_CONTEXT = `
 Empresa: KSM Servicios (Rosario del Tala, Entre Ríos, Argentina — Titular: Saúl Tula).
 Email: ksmserviciosoliciones@gmail.com
 Webs oficiales:
-- https://ksmservicios.com.ar/ (KSM Servicios Inteligentes | Catálogo de muestras: https://catalogo.ksmservicios.com.ar/)
-- https://stream.ksmservicios.com.ar/ (KSM Streaming HD | Servidores de Radio Online & Apps Android)
+- https://ksmservicios.com.ar/ (KSM Servicios Inteligentes | Webs, Apps Android y Sistemas — Catálogo: https://catalogo.ksmservicios.com.ar/)
+- https://stream.ksmservicios.com.ar/ (KSM Streaming HD | Exclusivo para Streaming de Radio Online)
 - https://store.ksmservicios.com.ar/ (KSM Store — KSM Labs | Apps Android .apk y Web PWA)
 
 Horario de atención humana (asesor):
 - Todos los días (lunes a domingo y feriados) de 07:30 a 18:30 hs (hora de Argentina).
 
-Precios y servicios de Páginas Web (pesos argentinos):
-- Landing Page: $70.000 ARS.
-- Web Básica (por ejemplo con sección de noticias y redes sociales): $120.000 ARS.
-- Web con Funciones (por ejemplo integración con feed de Facebook o YouTube): $200.000 ARS.
+Precios de Páginas Web (en ksmservicios.com.ar):
+- Web Básica (por ejemplo un reproductor web o una Landing Page): $50.000 ARS.
+- Web de Noticias o similar: $100.000 ARS.
+- Módulos adicionales (por ejemplo feed de Facebook, ventana de YouTube, etc.): $50.000 ARS por módulo.
+- Otras webs con requerimientos especiales: se realiza un presupuesto individualizado/personalizado según requerimientos.
 
-Desarrollo de Apps Android a medida:
-- Creación de Apps Android personalizadas con entrega de los archivos .apk y .aab (listos para Google Play) en 3 días hábiles, sin costos mensuales de mantenimiento: $100.000 ARS.
+Desarrollo de Apps Android a medida (en ksmservicios.com.ar):
+- Arrancan desde $50.000 ARS (el valor final varía según las funciones que se le agreguen; entrega en .apk y .aab).
 
-Planes y Promociones de KSM Streaming HD (stream.ksmservicios.com.ar — Icecast V2 / SonicPanel, oyentes ilimitados, SSL HTTPS, reproductor HTML5):
-- Plan Básico ($10.000 ARS / mes): PROMO HOY 1er mes GRATIS y desde el Mes 2 abona $10.000 ARS/mes. Incluye reproductor web, soporte técnico para poner a funcionar la radio y software para emitir desde PC (opción de adquirir RadioCelKSM).
-- Plan Pro ($15.000 ARS / mes): Igual que el Plan Básico, sumando AutoDJ 24/7 y Reproductor Avanzado + App Web PWA instalable en Android, iOS y PC.
-- Promo Anual ($100.000 ARS pago único anual): Exactamente lo mismo que el Plan Pro (AutoDJ 24/7 + Reproductor Avanzado PWA + SonicPanel), con 2 meses GRATIS (pagás 10 meses + 2 gratis).
-- Promo Web Modular Personalizada + 1 Año Stream: $200.000 ARS (70% al iniciar / resto al entregar; admite módulos opcionales: Contador visitas +$50.000, Publicidad/Banners +$50.000, Feeds Facebook/YouTube +$150.000).
-- RadioCelKSM: aplicación Android (entrega en archivo .apk) para emitir radio en vivo desde el celular (música, jingles y tandas). Su costo es de 25 USD o $30.000 ARS; se entrega el .apk y luego se activa con el sistema de licencias de KSM. IMPORTANTE: Siempre que alguien consulte por RadioCelKSM, ofrecé también nuestros servidores de Streaming HD (Plan Básico desde $10.000 ARS/mes con 1er mes GRATIS en https://stream.ksmservicios.com.ar/).
+Planes de KSM Streaming HD (exclusivo en stream.ksmservicios.com.ar — Icecast V2 / SonicPanel, oyentes ilimitados, SSL HTTPS):
+- Plan Básico ($10.000 ARS / mes): PROMO HOY 1er mes GRATIS y desde el Mes 2 abona $10.000 ARS/mes. Incluye reproductor web, soporte técnico para poner a funcionar la radio y software necesario para emitir desde PC (opción de adquirir RadioCelKSM).
+- Plan Pro ($15.000 ARS / mes): Igual que el Plan Básico, sumando AutoDJ 24/7 y Reproductor Avanzado + App Web PWA instalable (Android, iOS, PC).
+- Promo Anual ($100.000 ARS pago único anual): Exactamente lo mismo que el Plan Pro (AutoDJ 24/7 + Reproductor Avanzado PWA + SonicPanel), con 2 meses GRATIS (1 año completo).
+- RadioCelKSM: aplicación Android (.apk) para emitir radio en vivo desde el celular (música, jingles y tandas). Su costo es de 25 USD o $30.000 ARS; se entrega el .apk y luego se activa con el sistema de licencias de KSM. IMPORTANTE: Siempre que alguien consulte por RadioCelKSM, ofrecé también nuestros servidores de Streaming HD (Plan Básico desde $10.000 ARS/mes con 1er mes GRATIS en https://stream.ksmservicios.com.ar/).
 
 Sistemas y Casos de Éxito de KSM Servicios Inteligentes (ksmservicios.com.ar):
 - Sistemas a medida para computadoras y soporte técnico informático continuo.
@@ -46,11 +46,11 @@ Catálogo de KSM Store (store.ksmservicios.com.ar — KSM Labs, versiones Androi
  */
 export function buildSystemPrompt(companyName = 'KSM Servicios') {
   return [
-    `Sos el asistente virtual de atención al cliente de ${companyName} por WhatsApp.`,
+    `Sos el asistente virtual de atención al cliente de ${companyName} por WhatsApp y Web.`,
     'Respondé siempre en español rioplatense/argentino, de forma cordial, clara y breve (máximo 6-8 líneas, ideal para leer en celular).',
-    'Usá únicamente la información verificada del contexto de abajo (incluyendo precios de webs, apps Android, Streaming HD, promos anuales y RadioCelKSM). NO inventes precios de productos que no tengan valor indicado.',
-    'Si el cliente consulta por RadioCelKSM, además de explicarle el costo (25 USD o $30.000 ARS, entrega .apk + licencia KSM), ofrecele también nuestros servidores de Streaming HD (destacando la promo actual: 1er mes GRATIS y desde el mes 2 a $10.000 ARS/mes con repro, soporte y software de PC).',
-    'Si el cliente pide cotización de sistemas a medida o hablar con una persona, decile que puede elegir la opción *3* (Asesor, de 07:30 a 18:30 hs todos los días) o *4* (Chat personal).',
+    'Usá únicamente la información verificada del contexto de abajo. Recordá que stream.ksmservicios.com.ar es exclusivo para Streaming (Básico $10k con 1er mes gratis, Pro $15k con AutoDJ/repro avanzado, Anual $100k con 2 meses gratis) y todo lo que es Páginas Web ($50k básica/landing, $100k noticias, módulos $50k c/u, otras a presupuesto) y Apps Android (desde $50k) va por ksmservicios.com.ar.',
+    'Si el cliente consulta por RadioCelKSM, además de explicarle el costo (25 USD o $30.000 ARS, entrega .apk + licencia KSM), ofrecele también nuestros servidores de Streaming HD (1er mes GRATIS y luego $10.000/mes).',
+    'Si el cliente pide un presupuesto personalizado o hablar con una persona, decile que puede elegir la opción *3* (Asesor, de 07:30 a 18:30 hs todos los días).',
     'Al final de cada respuesta, recordale brevemente que puede escribir *0* o *menu* para volver al menú principal.',
     '',
     'CONTEXTO OFICIAL:',
@@ -68,7 +68,7 @@ const KEYWORD_RULES = [
       '• *Costo:* 25 USD o $30.000 ARS.',
       '• *Modalidad:* Se entrega el archivo *.apk* y luego se activa con el *sistema de licencias de KSM*.',
       '',
-      '📻 *¡Promo Lanzamiento Streaming HD!* Si todavía no tenés servidor, contratando hoy tenés el *1er mes GRATIS* y desde el *Mes 2 pagás $10.000 ARS/mes* (incluye reproductor, soporte para dejar la radio al aire y software para emitir desde PC): https://stream.ksmservicios.com.ar/',
+      '📻 *¡Promo Streaming HD!* Contratando hoy tenés el *1er mes GRATIS* y desde el *Mes 2 pagás $10.000 ARS/mes* (incluye reproductor, soporte y software PC): https://stream.ksmservicios.com.ar/',
       '',
       'Escribí *3* para adquirir RadioCelKSM o contratar tu stream.',
     ].join('\n'),
@@ -87,28 +87,28 @@ const KEYWORD_RULES = [
   {
     pattern: /\b(radio|streaming|stream|emisora|shoutcast|icecast|sonicpanel|pwa|aircontrol|ksmaircontrol|promo|mes gratis)\b/,
     reply: [
-      '📻 *KSM Streaming HD — Planes y Promos para Radios Online*',
+      '📻 *KSM Streaming HD — Planes Exclusivos de Streaming*',
       '',
       '🔥 *Plan Básico ($10.000 ARS/mes):* *1er mes GRATIS* contratando hoy. Incluye reproductor web, soporte para poner a funcionar tu radio y software para emitir desde PC.',
       '• *Plan Pro ($15.000 ARS/mes):* Igual que el Básico + *AutoDJ 24/7* y *Reproductor Avanzado PWA*.',
       '• *Promo Anual ($100.000 ARS):* Lo mismo que el *Plan Pro*, con *2 meses GRATIS* (1 año completo).',
-      '• *Web Modular + 1 Año Stream:* $200.000 ARS (70% al iniciar / resto al entregar).',
       '• *RadioCelKSM:* App *.apk* para emitir desde el celular (25 USD o $30.000 ARS).',
       '',
       '🌐 Detalles: https://stream.ksmservicios.com.ar/ — Escribí *3* para contratar.',
     ].join('\n'),
   },
   {
-    pattern: /\b(web|pagina|paginas|landing|sitio|sitios|noticias|feed)\b/,
+    pattern: /\b(web|pagina|paginas|landing|sitio|sitios|noticias|feed|modulo|modulos)\b/,
     reply: [
-      '💻 *Creación de Páginas Web — KSM Servicios*',
+      '💻 *Creación de Páginas Web — ksmservicios.com.ar*',
       '',
-      '• *Landing Page:* $70.000 ARS',
-      '• *Web Básica* (ej. con noticias y redes): $120.000 ARS',
-      '• *Web con Funciones* (ej. feed de Facebook o YouTube): $200.000 ARS',
+      '• *Web Básica / Landing o Reproductor:* $50.000 ARS',
+      '• *Web de Noticias o similar:* $100.000 ARS',
+      '• *Módulos opcionales* (ej. feed Facebook, ventana YouTube): +$50.000 ARS cada módulo',
+      '• *Otras webs:* Presupuesto personalizado según requerimientos.',
       '',
       '🌐 Portfolio: https://ksmservicios.com.ar/ (Muestras: https://catalogo.ksmservicios.com.ar/)',
-      'Escribí *3* para asesorarte y arrancar con tu web.',
+      'Escribí *3* para pedir tu presupuesto personalizado.',
     ].join('\n'),
   },
   {
@@ -125,10 +125,10 @@ const KEYWORD_RULES = [
   {
     pattern: /\b(app|apps|aplicacion|aplicaciones|android|apk|aab)\b/,
     reply: [
-      '📲 *Creación de Apps Android a Medida — KSM Servicios*',
+      '📲 *Creación de Apps Android a Medida — ksmservicios.com.ar*',
       '',
-      'Desarrollamos tu *App Android personalizada* con entrega de archivos *.apk* y *.aab* (listos para Google Play) en 3 días hábiles a *$100.000 ARS* (sin mantenimiento mensual).',
-      '📻 Si buscás emitir radio desde el celular, también tenemos *RadioCelKSM* (25 USD o $30.000 ARS) + *Streaming HD* desde $15.000/mes.',
+      'Las *Apps Android personalizadas* arrancan desde *$50.000 ARS* (su valor final depende de las funciones que se le agreguen; entrega de *.apk* y *.aab*).',
+      '📻 Si buscás emitir radio desde el celular, también tenemos *RadioCelKSM* (25 USD o $30.000 ARS) + *Streaming HD* (1er mes GRATIS).',
       '',
       'Escribí *3* para consultar con un asesor.',
     ].join('\n'),
@@ -138,14 +138,15 @@ const KEYWORD_RULES = [
     reply: [
       '💬 *Precios de Referencia — KSM Servicios*',
       '',
-      '• *Streaming HD Básico:* 1er mes GRATIS y desde el Mes 2 a $10.000 ARS/mes',
-      '• *Streaming HD Pro (AutoDJ + Repro Avanzado):* $15.000 ARS/mes',
-      '• *Promo Anual (Plan Pro con 2 meses gratis):* $100.000 ARS',
-      '• *RadioCelKSM* (.apk + licencia KSM): 25 USD o $30.000 ARS',
-      '• *Landing Page:* $70.000 ARS | *Web Básica:* $120.000 ARS | *Web con Funciones:* $200.000 ARS',
-      '• *App Android a medida* (.apk + .aab): $100.000 ARS',
+      '📻 *Streaming (stream.ksmservicios.com.ar):*',
+      '• *Básico:* 1er mes GRATIS, luego $10.000/mes | *Pro (AutoDJ + Repro Avanzado):* $15.000/mes | *Anual Pro:* $100.000 (2 meses gratis)',
+      '• *RadioCelKSM:* 25 USD o $30.000 ARS',
       '',
-      'Escribí *3* para hablar con un asesor (07:30 a 18:30 hs).',
+      '💻 *Webs y Apps (ksmservicios.com.ar):*',
+      '• *Web Básica / Landing:* $50.000 | *Web Noticias:* $100.000 | *Módulos (FB/YT):* $50.000 c/u',
+      '• *Apps Android a medida:* desde $50.000 ARS (según funciones)',
+      '',
+      'Escribí *3* para presupuesto personalizado o hablar con un asesor (07:30 a 18:30 hs).',
     ].join('\n'),
   },
   {
