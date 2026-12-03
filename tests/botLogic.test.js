@@ -79,8 +79,8 @@ describe('botLogic', () => {
     assert.match(streamReply, /1er mes GRATIS/);
     assert.match(streamReply, /10\.000/);
     assert.match(streamReply, /15\.000/);
-    assert.match(streamReply, /SonicPanel/);
-    assert.match(streamReply, /170\.000/);
+    assert.match(streamReply, /100\.000/);
+    assert.match(streamReply, /AutoDJ/);
 
     const storeReply = buildReply('Que es KSM RadioBOSS Remote?');
     assert.match(storeReply, /store\.ksmservicios\.com\.ar/);
